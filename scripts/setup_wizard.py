@@ -13,11 +13,20 @@ try:
     from backend.db import session as db_session_module
     from backend.db.base import Base
     from backend.db.models.config import LLMBinding, TTIBinding, TTSBinding
-    from backend.db.models.user import User
+    # Import all models that User has relationships with BEFORE importing User
+    from backend.db.models.datastore import DataStore, SharedDataStoreLink
+    from backend.db.models.service import MCP, App
+    from backend.db.models.memory import UserMemory
+    from backend.db.models.discussion_group import DiscussionGroup
+    from backend.db.models.image import UserImage
+    from backend.db.models.discussion import SharedDiscussionLink
+    from backend.db.models.connections import WebSocketConnection
     from backend.db.models.personality import Personality
     from backend.db.models.voice import UserVoice
     from backend.db.models.social import Post
     from backend.db.models.api_key import OpenAIAPIKey
+    # Now import User after all its dependencies
+    from backend.db.models.user import User
     from backend.security import get_password_hash
     from backend.config import INITIAL_ADMIN_USER_CONFIG, APP_DB_URL
 except ImportError as e:
