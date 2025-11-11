@@ -12,7 +12,8 @@ from sqlalchemy.ext.compiler import compiles
 from backend.config import SERVER_CONFIG, APP_SETTINGS, SAFE_STORE_DEFAULTS, APP_DATA_DIR, USERS_DIR_NAME
 from backend.db.base import CURRENT_DB_VERSION
 from backend.db.models.config import GlobalConfig, LLMBinding, TTIBinding, TTSBinding, DatabaseVersion, RAGBinding, STTBinding
-from backend.db.models.service import App # Ensure App is imported
+from backend.db.models.datastore import DataStore, SharedDataStoreLink  # Import before User to resolve relationship
+from backend.db.models.service import App, MCP  # Import before User to resolve relationship
 from backend.db.models.prompt import SavedPrompt
 from backend.db.models.fun_fact import FunFactCategory, FunFact
 from backend.db.models.user import User
@@ -465,14 +466,16 @@ def _bootstrap_lollms_user(connection):
                     first_login_done, receive_notification_emails, is_moderator,
                     put_thoughts_in_context, auto_title, chat_active, first_page,
                     show_token_counter, rag_use_graph, tell_llm_os, share_dynamic_info_with_llm,
-                    include_memory_date_in_context, message_font_size
+                    include_memory_date_in_context, message_font_size,
+                    ai_response_language, force_ai_response_language, fun_mode
                 )
                 VALUES (
                     :username, :hashed_password, :is_admin, :is_active, :is_searchable, 
                     :first_login_done, :receive_notification_emails, :is_moderator,
                     :put_thoughts_in_context, :auto_title, :chat_active, :first_page,
                     :show_token_counter, :rag_use_graph, :tell_llm_os, :share_dynamic_info_with_llm,
-                    :include_memory_date_in_context, :message_font_size
+                    :include_memory_date_in_context, :message_font_size,
+                    :ai_response_language, :force_ai_response_language, :fun_mode
                 )
             """),
             {
@@ -493,7 +496,10 @@ def _bootstrap_lollms_user(connection):
                 "tell_llm_os": False,
                 "share_dynamic_info_with_llm": False,
                 "include_memory_date_in_context": False,
-                "message_font_size": 14
+                "message_font_size": 14,
+                "ai_response_language": "auto",
+                "force_ai_response_language": False,
+                "fun_mode": False
             }
         )
         connection.commit()
